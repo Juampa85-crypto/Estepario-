@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Estepário Café Patagonia - Bebidas premium, café de especialidad y exquisitos cubanitos en el corazón de la Patagonia.">
+    <title>Estepário Café Patagonia | Café de Especialidad</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <header class="header">
+        <nav class="nav">
+            <div class="logo">
+                <img src="logo.png" alt="Estepário Logo" class="nav-logo-img">
+                <span class="logo-text">Estepário<span>Café</span></span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#inicio">Inicio</a></li>
+                <li><a href="#productos">Menú</a></li>
+                <li><a href="#nosotros">Nosotros</a></li>
+                <li><a href="#contacto">Contacto</a></li>
+                <li class="mobile-auth-item" id="mobileAuthItem">
+                    <div class="mobile-auth-buttons" id="mobileAuthButtons">
+                        <button type="button" class="btn btn-secondary btn-sm" id="mobileLoginBtn">Iniciar
+                            Sesión</button>
+                        <button type="button" class="btn btn-primary btn-sm" id="mobileRegisterBtn">Registrarse</button>
+                    </div>
+                    <div class="mobile-user-info" id="mobileUserInfo" style="display: none;">
+                        <span class="user-name" id="mobileUserName"></span>
+                        <button type="button" class="btn btn-outline btn-sm" id="mobileVerifyAccountBtn"
+                            style="display: none;">Verificar Email</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="mobileMyOrdersBtn">Mis
+                            Pedidos</button>
+                        <a href="admin.html" class="btn btn-outline btn-sm" id="mobileAdminLink"
+                            style="display: none;">Panel Admin</a>
+                        <button type="button" class="btn btn-secondary btn-sm" id="mobileLogoutBtn">Cerrar
+                            Sesión</button>
+                    </div>
+                </li>
+            </ul>
+            <div class="nav-actions">
+                <!-- Botón Carrito Premium -->
+                <button class="cart-btn" id="cartBtn" aria-label="Abrir carrito">
+                    🛒
+                    <span class="cart-count" id="cartCount">0</span>
+                </button>
+
+                <!-- Botones Autenticación -->
+                <div class="auth-buttons" id="authButtons">
+                    <button class="btn btn-secondary btn-sm" id="loginBtn">Iniciar Sesión</button>
+                    <button class="btn btn-primary btn-sm" id="registerBtn">Registrarse</button>
+                </div>
+                <div class="user-info" id="userInfo" style="display: none;">
+                    <span class="user-name" id="userName"></span>
+                    <button class="btn btn-outline btn-sm" id="verifyAccountBtn" style="display: none;">Verificar
+                        Email</button>
+                    <button class="btn btn-secondary btn-sm" id="myOrdersBtn">Mis Pedidos</button>
+                    <a href="admin.html" class="btn btn-outline btn-sm" id="adminLink"
+                        style="display: none; text-decoration: none; border-color: var(--accent-color); color: var(--accent-color); font-weight: 600;">Panel
+                        Admin</a>
+                    <button class="btn btn-secondary btn-sm" id="logoutBtn">Cerrar Sesión</button>
+                </div>
+
+                <!-- Botón Toggle Menú Móvil -->
+                <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero" id="inicio">
+            <div class="container">
+                <div class="hero-grid">
+                    <div class="hero-content">
+                        <h2 class="hero-subtitle">Café de Especialidad y Cubanitos Artesanales</h2>
+                        <h1 class="hero-title">Estepário<span>Café Patagonia</span></h1>
+                        <p class="hero-desc">Bebidas premium, café de especialidad y exquisitos cubanitos en el corazón
+                            de la Patagonia.</p>
+                        <div class="hero-actions">
+                            <a href="#productos" class="btn btn-primary btn-lg cta-button">Explorar Menú</a>
+                        </div>
+                    </div>
+                    <div class="hero-image">
+                        <div class="hero-logo-container">
+                            <img src="logo.png" alt="Estepário Logo" class="hero-logo-img">
+                        </div>
+                        <div class="glow-backdrop"></div>
+                    </div>
+                </div>
+            </div>
+            <!-- Elementos flotantes / Granos de café -->
+            <span class="floating-beans bean-1">🫘</span>
+            <span class="floating-beans bean-2">🫘</span>
+            <span class="floating-beans bean-3">🫘</span>
+        </section>
+
+        <!-- Products Section -->
+        <section class="products-section" id="productos">
+            <div class="container">
+                <div class="section-title-wrapper">
+                    <span class="section-subtitle-text">Nuestras Especialidades</span>
+                    <h2 class="section-title">Nuestro Menú</h2>
+                </div>
+
+                <div class="menu-offline-banner" id="menuOfflineBanner" style="display: none;">
+                    Mostrando catálogo de respaldo: no se pudo conectar con el servidor en este momento.
+                </div>
+
+                <div class="menu-toolbar">
+                    <div class="search-bar">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="menuSearch" placeholder="Buscar en el menú..." autocomplete="off">
+                        <button class="search-clear" id="searchClear">&times;</button>
+                    </div>
+                    <div class="products-nav-container">
+                        <div class="filters-tabs" id="filtersTabs">
+                            <button class="filter-tab-btn active" data-filter="all">✨ Todo el Menú</button>
+                            <button class="filter-tab-btn" data-filter="cafe-caliente">☕ Café Caliente <span
+                                    class="filter-count" data-cat="cafe-caliente"></span></button>
+                            <button class="filter-tab-btn" data-filter="frappe-cafe">🍹 Frappés con Café <span
+                                    class="filter-count" data-cat="frappe-cafe"></span></button>
+                            <button class="filter-tab-btn" data-filter="frappe-sin-cafe">🥛 Cremas sin Café <span
+                                    class="filter-count" data-cat="frappe-sin-cafe"></span></button>
+                            <button class="filter-tab-btn" data-filter="cubanitos">🥖 Cubanitos <span
+                                    class="filter-count" data-cat="cubanitos"></span></button>
+                            <button class="filter-tab-btn" data-filter="cafe-grano">🫘 Café en Grano <span
+                                    class="filter-count" data-cat="cafe-grano"></span></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="menu-container" id="menuContainer"></div>
+
+                <div class="menu-empty-state" id="menuEmptyState" style="display:none;">
+                    <span class="empty-icon">🔍</span>
+                    <h3>Sin resultados</h3>
+                    <p>No encontramos productos que coincidan con tu búsqueda.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="about" id="nosotros">
+            <div class="container">
+                <h2 class="section-title">Sobre Nosotros</h2>
+                <div class="about-content">
+                    <div class="about-text">
+                        <h3>Nuestra Historia</h3>
+                        <p>Nacimos de la pasión por el café de especialidad. En Café Patagonia seleccionamos los mejores
+                            granos de origen de Bolivia, Colombia, Perú y Brasil, colaborando con tostadores de calidad
+                            para ofrecerte granos frescos y bebidas artesanales llenas de carácter</p>
+
+                        <h3>Nuestro Proceso</h3>
+                        <ul class="process-list">
+                            <li>Selección manual de granos</li>
+                            <li>Tueste artesanal en pequeñas cantidades</li>
+                            <li>Control de calidad riguroso</li>
+                            <li>Envío fresco garantizado</li>
+                        </ul>
+
+                        <h3>Nuestros Valores</h3>
+                        <p>Comprometidos con el comercio justo, la sostenibilidad y la excelencia en cada taza.</p>
+                    </div>
+                    <div class="about-images">
+                        <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400"
+                            alt="Proceso de café" class="about-img">
+                        <img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=400"
+                            alt="Granos de café" class="about-img">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="contact" id="contacto">
+            <div class="container">
+                <h2 class="section-title">Contáctanos</h2>
+                <div class="contact-content">
+                    <div class="contact-info">
+                        <h3>Información</h3>
+                        <p>📍 Patagonia, Argentina</p>
+                        <p>📧 contacto@estepariocafe.com</p>
+                        <p>📞 +54 9 297 405-9160</p>
+                    </div>
+                    <form class="contact-form" id="contactForm">
+                        <input type="text" id="contactName" placeholder="Nombre" required minlength="2" maxlength="100">
+                        <input type="email" id="contactEmail" placeholder="Email" required maxlength="150">
+                        <textarea id="contactMessage" placeholder="Mensaje" rows="4" required minlength="5"
+                            maxlength="2000"></textarea>
+                        <button type="submit" id="contactSubmitBtn" class="btn btn-primary">Enviar Mensaje</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-layout">
+                <div class="ninth-purchase-banner">
+                    <p>🎁 ¡Envío <span>GRATIS</span> llevando más de 2 productos en tu pedido!</p>
+                </div>
+                <div class="footer-copy">
+                    <p>&copy; 2026 Estepário Café Patagonia. Todos los derechos reservados.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div class="cart-modal" id="cartModal">
+        <div class="cart-content">
+            <div class="cart-header">
+                <h2 id="cartModalTitle">Tu Carrito</h2>
+                <button class="close-cart" id="closeCart">&times;</button>
+            </div>
+            <div id="cartBodyView">
+                <div class="cart-gift-notice" id="cartShippingBanner">
+                    <span>🚚</span> ¡Envío gratis llevando más de 2 productos!
+                </div>
+                <div class="cart-items" id="cartItems"></div>
+                <div class="cart-footer">
+                    <div class="cart-summary-breakdown">
+                        <div class="cart-summary-row">
+                            <span>Subtotal:</span>
+                            <span id="cartSubtotal">$0.00</span>
+                        </div>
+                        <div class="cart-summary-row">
+                            <span>Envío:</span>
+                            <span id="cartShipping">$0.00</span>
+                        </div>
+                        <div class="cart-shipping-hint" id="cartShippingHint"></div>
+                    </div>
+                    <div class="cart-total">
+                        <span>Total:</span>
+                        <span id="cartTotal">$0.00</span>
+                    </div>
+                    <button class="checkout-btn" id="checkoutBtn">Proceder al Pago</button>
+                </div>
+            </div>
+            <div class="cart-checkout-success" id="cartCheckoutSuccess" style="display: none;">
+                <div class="checkout-success-badge">✓ Pedido Confirmado</div>
+                <h3>¡Gracias por tu compra, <span id="confirmedUserName"></span>!</h3>
+                <p class="checkout-order-id">Orden #<span id="confirmedOrderId"></span></p>
+                <div class="checkout-summary-card">
+                    <div class="cart-summary-row">
+                        <span>Subtotal:</span>
+                        <span id="confirmedSubtotal">$0.00</span>
+                    </div>
+                    <div class="cart-summary-row">
+                        <span>Envío:</span>
+                        <span id="confirmedShipping">$0.00</span>
+                    </div>
+                    <div class="cart-summary-row checkout-total-row">
+                        <span>Total:</span>
+                        <span id="confirmedTotal">$0.00</span>
+                    </div>
+                </div>
+                <p class="checkout-whatsapp-note">Haz clic en el botón de abajo para abrir WhatsApp y enviar el detalle
+                    de tu pedido:</p>
+                <a id="whatsappOrderLink" href="#" target="_blank" rel="noopener noreferrer"
+                    class="btn btn-primary btn-lg" style="width: 100%;">
+                    💬 Enviar Pedido por WhatsApp
+                </a>
+                <button type="button" class="btn btn-secondary" id="continueShoppingBtn"
+                    style="width: 100%; margin-top: 0.75rem;">
+                    Seguir Comprando
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="lightbox" id="lightbox">
+        <button class="lightbox-close" id="lightboxClose">&times;</button>
+        <img src="" alt="" class="lightbox-img" id="lightboxImg">
+    </div>
+
+    <!-- Login Modal -->
+    <div class="auth-modal" id="loginModal">
+        <div class="auth-content">
+            <div class="auth-header">
+                <h2>Iniciar Sesión</h2>
+                <button class="close-auth" id="closeLogin">&times;</button>
+            </div>
+            <form class="auth-form" id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" required placeholder="tu@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Contraseña</label>
+                    <input type="password" id="loginPassword" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg">Iniciar Sesión</button>
+                <p class="auth-switch">
+                    <a href="#" id="openForgotPassword">¿Olvidaste tu contraseña?</a>
+                </p>
+                <p class="auth-switch">
+                    ¿No tienes cuenta? <a href="#" id="switchToRegister">Regístrate aquí</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="auth-modal" id="registerModal">
+        <div class="auth-content">
+            <div class="auth-header">
+                <h2>Crear Cuenta</h2>
+                <button class="close-auth" id="closeRegister">&times;</button>
+            </div>
+            <form class="auth-form" id="registerForm">
+                <div class="form-group">
+                    <label for="registerName">Nombre Completo</label>
+                    <input type="text" id="registerName" required placeholder="Juan Pérez">
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">Email</label>
+                    <input type="email" id="registerEmail" required placeholder="tu@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Contraseña</label>
+                    <input type="password" id="registerPassword" required placeholder="Mínimo 6 caracteres"
+                        minlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="registerConfirmPassword">Confirmar Contraseña</label>
+                    <input type="password" id="registerConfirmPassword" required placeholder="••••••••" minlength="6">
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg">Crear Cuenta</button>
+                <p class="auth-switch">
+                    ¿Ya tienes cuenta? <a href="#" id="switchToLogin">Inicia sesión aquí</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Forgot / Reset Password Modal -->
+    <div class="auth-modal" id="forgotPasswordModal">
+        <div class="auth-content">
+            <div class="auth-header">
+                <h2 id="forgotModalTitle">Recuperar Contraseña</h2>
+                <button class="close-auth" id="closeForgot">&times;</button>
+            </div>
+            <form class="auth-form" id="forgotPasswordForm">
+                <p class="auth-helper-text">Ingresa tu email y te enviaremos un código de recuperación.</p>
+                <div class="form-group">
+                    <label for="forgotEmail">Email</label>
+                    <input type="email" id="forgotEmail" required placeholder="tu@email.com">
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg">Enviar Código</button>
+                <p class="auth-switch">
+                    <a href="#" id="goToResetStep">Ya tengo un código de recuperación</a>
+                </p>
+                <p class="auth-switch">
+                    <a href="#" id="backToLoginFromForgot">Volver a Iniciar Sesión</a>
+                </p>
+            </form>
+            <form class="auth-form" id="resetPasswordForm" style="display: none;">
+                <p class="auth-helper-text">Ingresa el código que recibiste por email y tu nueva contraseña.</p>
+                <div class="form-group">
+                    <label for="resetEmail">Email</label>
+                    <input type="email" id="resetEmail" required placeholder="tu@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="resetCode">Código de Recuperación</label>
+                    <input type="text" id="resetCode" required maxlength="6" placeholder="Código de 6 caracteres"
+                        style="text-transform: uppercase; letter-spacing: 2px;">
+                </div>
+                <div class="form-group">
+                    <label for="resetNewPassword">Nueva Contraseña</label>
+                    <input type="password" id="resetNewPassword" required minlength="6"
+                        placeholder="Mínimo 6 caracteres">
+                </div>
+                <div class="form-group">
+                    <label for="resetConfirmPassword">Confirmar Nueva Contraseña</label>
+                    <input type="password" id="resetConfirmPassword" required minlength="6" placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg">Restablecer Contraseña</button>
+                <p class="auth-switch">
+                    <a href="#" id="backToForgotStep">Solicitar un nuevo código</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- My Orders Modal -->
+    <div class="auth-modal" id="ordersModal">
+        <div class="auth-content orders-modal-content">
+            <div class="auth-header">
+                <h2>Mis Pedidos</h2>
+                <button class="close-auth" id="closeOrders">&times;</button>
+            </div>
+            <div class="orders-list" id="ordersList">
+                <p class="orders-empty-text">Cargando tus pedidos...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" crossorigin="anonymous"
+        referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js" crossorigin="anonymous"
+        referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js" crossorigin="anonymous"
+        referrerpolicy="no-referrer"></script>
+    <script src="auth.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>

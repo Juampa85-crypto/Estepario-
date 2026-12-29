@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Demo de animaciones GSAP - Café Premium">
+    <title>Demo | Café Premium Animaciones GSAP</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Demo-specific styles that override the main styles */
+        .demo-page {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            padding: var(--spacing-xl) var(--spacing-lg);
+        }
+
+        .demo-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--bg-white);
+            border-radius: var(--radius-xl);
+            padding: var(--spacing-xl);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .demo-header {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+            padding-bottom: var(--spacing-lg);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .demo-header h1 {
+            font-size: clamp(2rem, 4vw, 2.5rem);
+            color: var(--primary-color);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .demo-header .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .demo-section {
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .demo-section h2 {
+            color: var(--primary-color);
+            margin-bottom: var(--spacing-lg);
+            font-size: 1.8rem;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: var(--spacing-sm);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-lg);
+            margin-top: var(--spacing-lg);
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: var(--text-light);
+            padding: var(--spacing-lg);
+            border-radius: var(--radius-lg);
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: var(--spacing-xs);
+            font-family: 'Playfair Display', serif;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .info-box {
+            background: var(--bg-secondary);
+            border-left: 4px solid var(--accent-color);
+            padding: var(--spacing-md);
+            margin: var(--spacing-sm) 0;
+            border-radius: var(--radius-md);
+        }
+
+        .info-box h3 {
+            color: var(--primary-color);
+            margin-bottom: var(--spacing-xs);
+            font-size: 1.2rem;
+        }
+
+        .info-box p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 0;
+        }
+
+        .animation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .demo-box {
+            width: 100%;
+            height: 150px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: var(--transition-base);
+            box-shadow: var(--shadow-md);
+            font-family: 'Playfair Display', serif;
+        }
+
+        .demo-box:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .demo-buttons {
+            display: flex;
+            justify-content: center;
+            gap: var(--spacing-md);
+            flex-wrap: wrap;
+        }
+
+        .scroll-section {
+            height: 300px;
+            background: linear-gradient(135deg, var(--secondary-color) 0%, var(--accent-color) 100%);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: var(--spacing-lg) 0;
+            box-shadow: var(--shadow-lg);
+            font-family: 'Playfair Display', serif;
+        }
+
+        .demo-footer {
+            text-align: center;
+            margin-top: var(--spacing-xl);
+            padding-top: var(--spacing-lg);
+            border-top: 2px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .demo-footer a {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .demo-footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body class="demo-page">
+    <div class="demo-container">
+        <div class="demo-header">
+            <h1>🎨 Demo de Animaciones GSAP</h1>
+            <p class="subtitle">Café Premium - Todas las Skills de GSAP Implementadas</p>
+        </div>
+
+        <div class="demo-section">
+            <h2>📊 Estadísticas del Proyecto</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" data-count="50">0</div>
+                    <div class="stat-label">Animaciones</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" data-count="15">0</div>
+                    <div class="stat-label">ScrollTriggers</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" data-count="5">0</div>
+                    <div class="stat-label">Timelines</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" data-count="6">0</div>
+                    <div class="stat-label">Skills GSAP</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>🚀 Skills de GSAP Implementadas</h2>
+            <div class="info-box">
+                <h3>1. GSAP Core</h3>
+                <p>Animaciones básicas con gsap.to(), gsap.from(), gsap.fromTo(), easing functions, stagger animations</p>
+            </div>
+            <div class="info-box">
+                <h3>2. GSAP ScrollTrigger</h3>
+                <p>Animaciones activadas por scroll, parallax effects, toggle actions, scrub animations</p>
+            </div>
+            <div class="info-box">
+                <h3>3. GSAP Timeline</h3>
+                <p>Secuencias de animaciones, position parameter, labels, nested timelines</p>
+            </div>
+            <div class="info-box">
+                <h3>4. GSAP Utils</h3>
+                <p>Stagger utilities, helper functions, cálculos dinámicos</p>
+            </div>
+            <div class="info-box">
+                <h3>5. GSAP Performance</h3>
+                <p>Optimizaciones con will-change, transforms, gsap.quickTo(), cleanup</p>
+            </div>
+            <div class="info-box">
+                <h3>6. GSAP Plugins</h3>
+                <p>ScrollToPlugin, efectos especiales, plugins personalizados</p>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>🎬 Demo de Animaciones</h2>
+            <div class="animation-grid">
+                <div class="demo-box" id="box1">Fade In</div>
+                <div class="demo-box" id="box2">Scale</div>
+                <div class="demo-box" id="box3">Rotate</div>
+                <div class="demo-box" id="box4">Slide</div>
+            </div>
+            <div class="demo-buttons">
+                <button class="btn btn-primary" id="animateBtn">▶️ Reproducir Animaciones</button>
+                <button class="btn btn-secondary" id="reverseBtn">⏪ Reversa</button>
+                <button class="btn btn-outline" id="staggerBtn">📊 Stagger</button>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>📜 Scroll para Ver Animaciones</h2>
+            <p style="margin-bottom: 20px; color: #666;">Haz scroll hacia abajo para ver las animaciones de ScrollTrigger</p>
+            
+            <div class="scroll-section" id="scroll1">
+                Sección 1 - ScrollTrigger
+            </div>
+            
+            <div class="scroll-section" id="scroll2" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                Sección 2 - Parallax
+            </div>
+            
+            <div class="scroll-section" id="scroll3" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                Sección 3 - Reveal
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h2>✨ Efectos Especiales</h2>
+            <div class="demo-buttons">
+                <button class="btn btn-primary" id="magneticBtn">🧲 Botón Magnético</button>
+                <button class="btn btn-secondary" id="glowBtn">💡 Glow Effect</button>
+                <button class="btn btn-outline" id="rippleBtn">🌊 Ripple Effect</button>
+            </div>
+        </div>
+
+        <div class="demo-footer">
+            <p>🎉 <strong>¡Proyecto Completado!</strong> Todas las skills de GSAP han sido implementadas exitosamente.</p>
+            <p style="margin-top: var(--spacing-sm);">
+                <a href="index.html">Ver Tienda Café Premium →</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollToPlugin.min.js"></script>
+    <script>
+        gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+
+        // Stats Counter Animation
+        gsap.utils.toArray('.stat-number').forEach(stat => {
+            const target = parseInt(stat.dataset.count);
+            gsap.to(stat, {
+                innerHTML: target,
+                duration: 2,
+                snap: { innerHTML: 1 },
+                ease: "power2.out",
+                scrollTrigger: {
+                    trigger: stat,
+                    start: "top 80%"
+                }
+            });
+        });
+
+        // Demo Box Animations
+        const boxTimeline = gsap.timeline({ paused: true });
+
+        boxTimeline
+            .to("#box1", { opacity: 0, duration: 0.5, ease: "power2.inOut" })
+            .to("#box2", { scale: 0.5, duration: 0.5, ease: "back.in(1.7)" }, "<")
+            .to("#box3", { rotation: 360, duration: 0.5, ease: "power2.inOut" }, "<")
+            .to("#box4", { x: 100, duration: 0.5, ease: "power2.inOut" }, "<");
+
+        document.getElementById('animateBtn').addEventListener('click', () => {
+            boxTimeline.play();
+        });
+
+        document.getElementById('reverseBtn').addEventListener('click', () => {
+            boxTimeline.reverse();
+        });
+
+        document.getElementById('staggerBtn').addEventListener('click', () => {
+            gsap.to(".demo-box", {
+                y: -20,
+                scale: 1.1,
+                rotation: 5,
+                duration: 0.5,
+                stagger: 0.1,
+                ease: "back.out(1.7)",
+                yoyo: true,
+                repeat: 1
+            });
+        });
+
+        // ScrollTrigger Animations
+        gsap.from("#scroll1", {
+            scrollTrigger: {
+                trigger: "#scroll1",
+                start: "top 80%",
+                toggleActions: "play none none reverse"
+            },
+            opacity: 0,
+            y: 50,
+            scale: 0.8,
+            duration: 0.8,
+            ease: "back.out(1.7)"
+        });
+
+        gsap.from("#scroll2", {
+            scrollTrigger: {
+                trigger: "#scroll2",
+                start: "top 80%",
+                end: "bottom 20%",
+                scrub: 1
+            },
+            x: -100,
+            rotation: -5,
+            ease: "none"
+        });
+
+        gsap.from("#scroll3", {
+            scrollTrigger: {
+                trigger: "#scroll3",
+                start: "top 80%",
+                toggleActions: "play none none reverse"
+            },
+            opacity: 0,
+            scale: 0.5,
+            duration: 0.8,
+            ease: "elastic.out(1, 0.5)"
+        });
+
+        // Special Effects
+        // Magnetic Button
+        const magneticBtn = document.getElementById('magneticBtn');
+        magneticBtn.addEventListener('mousemove', (e) => {
+            const rect = magneticBtn.getBoundingClientRect();
+            const x = e.clientX - rect.left - rect.width / 2;
+            const y = e.clientY - rect.top - rect.height / 2;
+            
+            gsap.to(magneticBtn, {
+                x: x * 0.3,
+                y: y * 0.3,
+                duration: 0.3,
+                ease: "power2.out"
+            });
+        });
+
+        magneticBtn.addEventListener('mouseleave', () => {
+            gsap.to(magneticBtn, {
+                x: 0,
+                y: 0,
+                duration: 0.5,
+                ease: "elastic.out(1, 0.3)"
+            });
+        });
+
+        // Glow Effect
+        const glowBtn = document.getElementById('glowBtn');
+        glowBtn.addEventListener('mouseenter', () => {
+            gsap.to(glowBtn, {
+                boxShadow: "0 0 30px rgba(212, 175, 55, 0.8), 0 0 60px rgba(212, 175, 55, 0.6)",
+                duration: 0.3,
+                ease: "power2.out"
+            });
+        });
+
+        glowBtn.addEventListener('mouseleave', () => {
+            gsap.to(glowBtn, {
+                boxShadow: "0 4px 15px rgba(212, 175, 55, 0.3)",
+                duration: 0.3,
+                ease: "power2.out"
+            });
+        });
+
+        // Ripple Effect
+        const rippleBtn = document.getElementById('rippleBtn');
+        rippleBtn.addEventListener('click', (e) => {
+            const ripple = document.createElement('div');
+            ripple.style.cssText = `
+                position: absolute;
+                width: 20px;
+                height: 20px;
+                background: rgba(255, 255, 255, 0.5);
+                border-radius: 50%;
+                transform: translate(-50%, -50%);
+                pointer-events: none;
+            `;
+            
+            const rect = rippleBtn.getBoundingClientRect();
+            ripple.style.left = (e.clientX - rect.left) + 'px';
+            ripple.style.top = (e.clientY - rect.top) + 'px';
+            
+            rippleBtn.style.position = 'relative';
+            rippleBtn.style.overflow = 'hidden';
+            rippleBtn.appendChild(ripple);
+            
+            gsap.to(ripple, {
+                width: 300,
+                height: 300,
+                opacity: 0,
+                duration: 0.6,
+                ease: "power2.out",
+                onComplete: () => ripple.remove()
+            });
+        });
+
+        // Initial Animation
+        gsap.from(".demo-container", {
+            opacity: 0,
+            y: 50,
+            scale: 0.95,
+            duration: 1,
+            ease: "power3.out"
+        });
+
+        gsap.from(".demo-section", {
+            opacity: 0,
+            y: 30,
+            stagger: 0.2,
+            duration: 0.8,
+            ease: "power2.out",
+            delay: 0.3
+        });
+    </script>
+</body>
+</html>
