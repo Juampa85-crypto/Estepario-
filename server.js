@@ -102,10 +102,15 @@ app.get('/auth.js', sendAllowedFile('auth.js'));
 app.get('/logo.png', sendAllowedFile('logo.png'));
 
 const staticOptions = { dotfiles: 'ignore', index: false };
-app.use('/Imagenes cafe caliente', express.static(path.join(__dirname, 'Imagenes cafe caliente'), staticOptions));
-app.use('/Imagenes frappe', express.static(path.join(__dirname, 'Imagenes frappe'), staticOptions));
-app.use('/Cubanitos', express.static(path.join(__dirname, 'Cubanitos'), staticOptions));
-app.use('/Imagenes cafe granos', express.static(path.join(__dirname, 'Imagenes cafe granos'), staticOptions));
+const mountStaticDir = (dirName) => {
+    const encoded = `/${encodeURIComponent(dirName)}`;
+    const paths = encoded === `/${dirName}` ? `/${dirName}` : [`/${dirName}`, encoded];
+    app.use(paths, express.static(path.join(__dirname, dirName), staticOptions));
+};
+mountStaticDir('Imagenes cafe caliente');
+mountStaticDir('Imagenes frappe');
+mountStaticDir('Cubanitos');
+mountStaticDir('Imagenes cafe granos');
 
 // Rutas de la API
 app.use('/api/auth', authRoutes);
