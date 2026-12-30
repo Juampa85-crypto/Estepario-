@@ -1,90 +1,196 @@
-const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
+const { AsyncLocalStorage } = require('async_hooks');
 
-// Ruta de la base de datos
-const dbPath = path.join(__dirname, 'cafe_premium.db');
+const usePostgres = Boolean(process.env.DATABASE_URL);
+const db = {};
 
-let resolveReady;
-let rejectReady;
-const ready = new Promise((resolve, reject) => {
-    resolveReady = resolve;
-    rejectReady = reject;
-});
+let runAsync;
+let getAsync;
+let allAsync;
+let runInTransaction;
+let closeDb;
+let ready;
 
-// Crear conexión a la base de datos
-const db = new sqlite3.Database(dbPath, (err) => {
-    if (err) {
-        console.error('Error al conectar con la base de datos:', err.message);
-        rejectReady(err);
-    } else {
-        console.log('Conectado a la base de datos SQLite');
-        initializeDatabase()
-            .then(resolveReady)
-            .catch((initErr) => {
-                console.error('Error al inicializar la base de datos:', initErr.message);
-                rejectReady(initErr);
-            });
+function toPgPlaceholders(sql) {
+    let index = 0;
+    let inSingleQuote = false;
+    let out = '';
+    for (let i = 0; i < sql.length; i += 1) {
+        const ch = sql[i];
+        if (ch === "'") {
+            inSingleQuote = !inSingleQuote;
+            out += ch;
+        } else if (ch === '?' && !inSingleQuote) {
+            index += 1;
+            out += `$${index}`;
+        } else {
+            out += ch;
+        }
     }
-});
+    return out;
+}
 
-function runAsync(sql, params = []) {
-    return new Promise((resolve, reject) => {
-        db.run(sql, params, function (err) {
+function appendReturningId(sql) {
+    const trimmed = sql.trim().replace(/;+$/, '');
+    if (/^INSERT\s+INTO\b/i.test(trimmed) && !/\bRETURNING\b/i.test(trimmed)) {
+        return `${trimmed} RETURNING id`;
+    }
+    return sql;
+}
+
+if (usePostgres) {
+    const { Pool } = require('pg');
+    const txStorage = new AsyncLocalStorage();
+
+    const pool = new Pool({
+        connectionString: process.env.DATABASE_URL,
+        ssl: process.env.DATABASE_SSL === 'false' ? false : { rejectUnauthorized: false }
+    });
+
+    const queryTarget = () => txStorage.getStore() || pool;
+
+    runAsync = async (sql, params = []) => {
+        const pgSql = appendReturningId(toPgPlaceholders(sql));
+        const res = await queryTarget().query(pgSql, params);
+        return {
+            lastID: res.rows && res.rows[0] && res.rows[0].id !== undefined ? res.rows[0].id : null,
+            changes: res.rowCount || 0
+        };
+    };
+
+    getAsync = async (sql, params = []) => {
+        const res = await queryTarget().query(toPgPlaceholders(sql), params);
+        return res.rows[0];
+    };
+
+    allAsync = async (sql, params = []) => {
+        const res = await queryTarget().query(toPgPlaceholders(sql), params);
+        return res.rows;
+    };
+
+    runInTransaction = async (work) => {
+        const client = await pool.connect();
+        await client.query('BEGIN');
+        try {
+            const result = await txStorage.run(client, work);
+            await client.query('COMMIT');
+            return result;
+        } catch (err) {
+            try {
+                await client.query('ROLLBACK');
+            } catch (rollbackErr) {
+                console.error('Error al hacer ROLLBACK:', rollbackErr.message);
+            }
+            throw err;
+        } finally {
+            client.release();
+        }
+    };
+
+    closeDb = (cb) => {
+        pool.end()
+            .then(() => {
+                if (cb) cb(null);
+            })
+            .catch((err) => {
+                if (cb) cb(err);
+            });
+    };
+
+    ready = pool.query('SELECT 1')
+        .then(() => {
+            console.log('Conectado a la base de datos PostgreSQL (Supabase)');
+            return initializeDatabase();
+        })
+        .catch((err) => {
+            console.error('Error al conectar/inicializar PostgreSQL:', err.message);
+            throw err;
+        });
+} else {
+    const sqlite3 = require('sqlite3').verbose();
+    const dbPath = path.join(__dirname, 'cafe_premium.db');
+
+    let resolveReady;
+    let rejectReady;
+    ready = new Promise((resolve, reject) => {
+        resolveReady = resolve;
+        rejectReady = reject;
+    });
+
+    const sqliteDb = new sqlite3.Database(dbPath, (err) => {
+        if (err) {
+            console.error('Error al conectar con la base de datos:', err.message);
+            rejectReady(err);
+        } else {
+            console.log('Conectado a la base de datos SQLite');
+            initializeDatabase()
+                .then(resolveReady)
+                .catch((initErr) => {
+                    console.error('Error al inicializar la base de datos:', initErr.message);
+                    rejectReady(initErr);
+                });
+        }
+    });
+
+    runAsync = (sql, params = []) => new Promise((resolve, reject) => {
+        sqliteDb.run(sql, params, function (err) {
             if (err) {
                 return reject(err);
             }
             resolve({ lastID: this.lastID, changes: this.changes });
         });
     });
-}
 
-function getAsync(sql, params = []) {
-    return new Promise((resolve, reject) => {
-        db.get(sql, params, (err, row) => {
+    getAsync = (sql, params = []) => new Promise((resolve, reject) => {
+        sqliteDb.get(sql, params, (err, row) => {
             if (err) {
                 return reject(err);
             }
             resolve(row);
         });
     });
-}
 
-function allAsync(sql, params = []) {
-    return new Promise((resolve, reject) => {
-        db.all(sql, params, (err, rows) => {
+    allAsync = (sql, params = []) => new Promise((resolve, reject) => {
+        sqliteDb.all(sql, params, (err, rows) => {
             if (err) {
                 return reject(err);
             }
             resolve(rows);
         });
     });
-}
 
-// Mutex de transacciones para evitar intercalado de BEGIN IMMEDIATE en una misma conexión SQLite
-let txQueue = Promise.resolve();
+    // Mutex de transacciones para evitar intercalado de BEGIN IMMEDIATE en una misma conexión SQLite
+    let txQueue = Promise.resolve();
 
-function runInTransaction(work) {
-    const next = txQueue.then(async () => {
-        await runAsync('BEGIN IMMEDIATE');
-        try {
-            const result = await work();
-            await runAsync('COMMIT');
-            return result;
-        } catch (err) {
+    runInTransaction = (work) => {
+        const next = txQueue.then(async () => {
+            await runAsync('BEGIN IMMEDIATE');
             try {
-                await runAsync('ROLLBACK');
-            } catch (rollbackErr) {
-                console.error('Error al hacer ROLLBACK:', rollbackErr.message);
+                const result = await work();
+                await runAsync('COMMIT');
+                return result;
+            } catch (err) {
+                try {
+                    await runAsync('ROLLBACK');
+                } catch (rollbackErr) {
+                    console.error('Error al hacer ROLLBACK:', rollbackErr.message);
+                }
+                throw err;
             }
-            throw err;
-        }
-    });
+        });
 
-    txQueue = next.catch(() => {});
-    return next;
+        txQueue = next.catch(() => {});
+        return next;
+    };
+
+    closeDb = (cb) => sqliteDb.close(cb);
 }
 
 async function safeAddColumn(table, columnDef) {
+    if (usePostgres) {
+        await runAsync(`ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS ${columnDef}`);
+        return;
+    }
     try {
         await runAsync(`ALTER TABLE ${table} ADD COLUMN ${columnDef}`);
         console.log(`Migración: Columna "${columnDef}" agregada a ${table}`);
@@ -97,72 +203,79 @@ async function safeAddColumn(table, columnDef) {
 
 // Inicializar la base de datos con las tablas necesarias
 async function initializeDatabase() {
-    await runAsync('PRAGMA foreign_keys = ON');
-    await runAsync('PRAGMA journal_mode = WAL');
-    await runAsync('PRAGMA busy_timeout = 5000');
+    if (!usePostgres) {
+        await runAsync('PRAGMA foreign_keys = ON');
+        await runAsync('PRAGMA journal_mode = WAL');
+        await runAsync('PRAGMA busy_timeout = 5000');
+    }
+
+    const idType = usePostgres ? 'SERIAL PRIMARY KEY' : 'INTEGER PRIMARY KEY AUTOINCREMENT';
+    const flagType = usePostgres ? 'INTEGER' : 'BOOLEAN';
+    const floatType = usePostgres ? 'DOUBLE PRECISION' : 'REAL';
+    const dateType = usePostgres ? 'TIMESTAMPTZ' : 'DATETIME';
 
     // Tabla de usuarios
     await runAsync(`CREATE TABLE IF NOT EXISTS users (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id ${idType},
         name TEXT NOT NULL,
         email TEXT UNIQUE NOT NULL,
         password TEXT NOT NULL,
-        verified BOOLEAN DEFAULT 0,
+        verified ${flagType} DEFAULT 0,
         verification_code TEXT,
-        verification_expires DATETIME,
+        verification_expires ${dateType},
         reset_password_code TEXT,
-        reset_password_expires DATETIME,
-        is_admin BOOLEAN DEFAULT 0,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        reset_password_expires ${dateType},
+        is_admin ${flagType} DEFAULT 0,
+        created_at ${dateType} DEFAULT CURRENT_TIMESTAMP,
+        updated_at ${dateType} DEFAULT CURRENT_TIMESTAMP
     )`);
     console.log('Tabla users creada o verificada');
 
     // Migraciones seguras para bases existentes
-    await safeAddColumn('users', 'is_admin BOOLEAN DEFAULT 0');
-    await safeAddColumn('users', 'verification_expires DATETIME');
+    await safeAddColumn('users', `is_admin ${flagType} DEFAULT 0`);
+    await safeAddColumn('users', `verification_expires ${dateType}`);
 
     // Tabla de productos
     await runAsync(`CREATE TABLE IF NOT EXISTS products (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id ${idType},
         name TEXT NOT NULL,
         origin TEXT NOT NULL,
-        price REAL NOT NULL,
+        price ${floatType} NOT NULL,
         image TEXT NOT NULL,
         category TEXT NOT NULL,
         description TEXT NOT NULL,
         stock INTEGER DEFAULT 0,
-        active BOOLEAN DEFAULT 1,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        active ${flagType} DEFAULT 1,
+        created_at ${dateType} DEFAULT CURRENT_TIMESTAMP,
+        updated_at ${dateType} DEFAULT CURRENT_TIMESTAMP
     )`);
     console.log('Tabla products creada o verificada');
 
     // Tabla de órdenes
     await runAsync(`CREATE TABLE IF NOT EXISTS orders (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id ${idType},
         user_id INTEGER NOT NULL,
         user_name TEXT NOT NULL,
         user_email TEXT NOT NULL,
         items TEXT NOT NULL,
-        subtotal REAL NOT NULL,
-        shipping_cost REAL NOT NULL,
-        total REAL NOT NULL,
+        subtotal ${floatType} NOT NULL,
+        shipping_cost ${floatType} NOT NULL,
+        total ${floatType} NOT NULL,
         status TEXT DEFAULT 'pending',
         whatsapp_message TEXT,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        created_at ${dateType} DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (user_id) REFERENCES users (id)
     )`);
     console.log('Tabla orders creada o verificada');
 
     // Tabla de carritos
     await runAsync(`CREATE TABLE IF NOT EXISTS carts (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id ${idType},
         user_id INTEGER NOT NULL,
         product_id INTEGER NOT NULL,
         quantity INTEGER DEFAULT 1,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        created_at ${dateType} DEFAULT CURRENT_TIMESTAMP,
+        updated_at ${dateType} DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (user_id) REFERENCES users (id),
         FOREIGN KEY (product_id) REFERENCES products (id),
         UNIQUE(user_id, product_id)
@@ -176,11 +289,12 @@ async function initializeDatabase() {
 
     // Insertar productos iniciales solo si la tabla está vacía
     const row = await getAsync('SELECT COUNT(*) AS count FROM products');
-    if (row && row.count === 0) {
+    const productCount = row ? Number(row.count) : 0;
+    if (productCount === 0) {
         console.log('La tabla de productos está vacía. Poblando menú inicial...');
         await insertInitialProducts();
     } else {
-        console.log(`Tabla de productos ya contiene ${row ? row.count : 0} elementos. Omitiendo reinserción.`);
+        console.log(`Tabla de productos ya contiene ${productCount} elementos. Omitiendo reinserción.`);
     }
 }
 
@@ -483,5 +597,6 @@ db.runAsync = runAsync;
 db.getAsync = getAsync;
 db.allAsync = allAsync;
 db.runInTransaction = runInTransaction;
+db.close = closeDb;
 
 module.exports = db;
